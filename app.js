@@ -415,6 +415,16 @@ function renderPantry() {
 
 function renderMealPlan() {
   const root = document.querySelector('#meal-plan');
+  const sortedRecipes = recipes.map(recipe => ({
+    recipe,
+    availability: recipeAvailability(recipe)
+  })).sort((a, b) =>
+    a.availability.missing.length - b.availability.missing.length ||
+    b.availability.available - a.availability.available ||
+    a.recipe.name.localeCompare(b.recipe.name)
+  );
+  const readyRecipes = sortedRecipes.filter(({ availability }) => availability.missing.length === 0);
+  const otherRecipes = sortedRecipes.filter(({ availability }) => availability.missing.length > 0);
   root.innerHTML = Array.from({ length: 7 }, (_, offset) => {
     const key = todayKey(offset);
     const date = new Date(`${key}T12:00:00`);
@@ -425,8 +435,10 @@ function renderMealPlan() {
       const value = state.mealPlan[mealKey] || '';
       const note = typeof value === 'object' ? value.note || '' : '';
       const selection = typeof value === 'object' ? value.recipe || 'note' : value;
-      const options = recipes.map(recipe => `<option value="recipe:${recipe.id}" ${selection === `recipe:${recipe.id}` ? 'selected' : ''}>${escapeHtml(recipe.name)}</option>`).join('');
-      return `<div class="meal-slot"><label for="meal-${key}-${meal}">${meal}</label><select id="meal-${key}-${meal}" data-meal-key="${mealKey}"><option value="">Not planned</option><option value="leftovers" ${selection === 'leftovers' ? 'selected' : ''}>Leftovers / something ready</option><option value="note" ${selection === 'note' ? 'selected' : ''}>Add a note…</option><optgroup label="Choose a recipe">${options}</optgroup></select><button class="clear-meal" data-clear-meal="${mealKey}" aria-label="Clear ${meal} plan">×</button></div>${selection === 'note' ? `<div class="meal-note"><input class="plan-note" data-note-key="${mealKey}" value="${escapeHtml(note)}" maxlength="80" placeholder="What are you thinking?" aria-label="${meal} note"></div>` : ''}`;
+      const optionFor = ({ recipe, availability }) =>
+        `<option value="recipe:${recipe.id}" ${selection === `recipe:${recipe.id}` ? 'selected' : ''}>${escapeHtml(recipe.name)} · ${availability.missing.length ? `${availability.available}/${availability.total} on hand` : 'all ingredients on hand'}</option>`;
+      const options = `${readyRecipes.length ? `<optgroup label="Ready from your pantry">${readyRecipes.map(optionFor).join('')}</optgroup>` : ''}${otherRecipes.length ? `<optgroup label="Closest pantry matches">${otherRecipes.map(optionFor).join('')}</optgroup>` : ''}`;
+      return `<div class="meal-slot"><label for="meal-${key}-${meal}">${meal}</label><select id="meal-${key}-${meal}" data-meal-key="${mealKey}"><option value="">Not planned</option><option value="leftovers" ${selection === 'leftovers' ? 'selected' : ''}>Leftovers / something ready</option><option value="note" ${selection === 'note' ? 'selected' : ''}>Add a note…</option>${options}</select><button class="clear-meal" data-clear-meal="${mealKey}" aria-label="Clear ${meal} plan">×</button></div>${selection === 'note' ? `<div class="meal-note"><input class="plan-note" data-note-key="${mealKey}" value="${escapeHtml(note)}" maxlength="80" placeholder="What are you thinking?" aria-label="${meal} note"></div>` : ''}`;
     }).join('')}</section>`;
   }).join('');
 }
