@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f5ef">
+    <meta name="description" content="A personal recipe book and kitchen inventory, made for cooking from what you have.">
+    <title>My Kitchen Book</title>
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" data-view="today" aria-label="My Kitchen Book home">
+          <span class="brand-mark" aria-hidden="true">✳</span>
+          <span>my kitchen <strong>book</strong></span>
+        </a>
+        <button class="icon-button theme-toggle" id="theme-toggle" aria-label="Switch color theme" title="Switch color theme">
+          <span aria-hidden="true">◐</span>
+        </button>
+      </header>
+
+      <main id="main-content">
+        <section class="view active" id="today-view" aria-labelledby="today-title">
+          <div class="hero">
+            <div class="hero-copy">
+              <p class="eyebrow" id="today-date"></p>
+              <h1 id="today-title">Good food starts<br>with what you have.</h1>
+              <p class="hero-description">A little inspiration from your kitchen, no extra shopping required.</p>
+              <button class="button button-dark" data-view="recipes">Find something to make <span aria-hidden="true">↗</span></button>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+              <div class="plate"><span>🥦</span><span>🍝</span><span>🥕</span></div>
+              <span class="art-spark spark-one">✳</span><span class="art-spark spark-two">✳</span>
+            </div>
+          </div>
+          <div class="section-heading">
+            <div><p class="eyebrow">YOUR KITCHEN TODAY</p><h2>On the counter</h2></div>
+            <button class="text-button" data-view="pantry">View inventory <span aria-hidden="true">→</span></button>
+          </div>
+          <div id="urgent-inventory" class="urgent-grid"></div>
+          <div class="section-heading recipe-heading">
+            <div><p class="eyebrow">A GOOD PLACE TO START</p><h2>Made for your pantry</h2></div>
+            <button class="text-button" data-view="recipes">All recipes <span aria-hidden="true">→</span></button>
+          </div>
+          <div id="featured-recipes" class="recipe-grid"></div>
+        </section>
+
+        <section class="view" id="recipes-view" aria-labelledby="recipes-title">
+          <div class="page-heading">
+            <p class="eyebrow">YOUR RECIPE BOX</p>
+            <h1 id="recipes-title">What sounds good?</h1>
+            <p>Every recipe is built around the ingredients you listed. Missing items are clearly marked.</p>
+          </div>
+          <label class="search-box">
+            <span aria-hidden="true">⌕</span>
+            <input id="recipe-search" type="search" placeholder="Search recipes or ingredients…" autocomplete="off">
+            <kbd>/</kbd>
+          </label>
+          <div class="filter-row">
+            <div id="recipe-filters" class="filter-pills" role="group" aria-label="Filter recipes"></div>
+            <label class="available-toggle"><input id="available-only" type="checkbox"> Only what I have</label>
+          </div>
+          <p id="recipe-result-count" class="result-count"></p>
+          <div id="recipe-list" class="recipe-grid"></div>
+          <div id="empty-recipes" class="empty-state" hidden><span>⌕</span><h2>No recipes found</h2><p>Try a different search, or add ingredients to your pantry.</p></div>
+        </section>
+
+        <section class="view" id="pantry-view" aria-labelledby="pantry-title">
+          <div class="page-heading pantry-heading">
+            <div><p class="eyebrow">WHAT'S ON HAND</p><h1 id="pantry-title">Your pantry</h1><p>Update amounts and dates as your kitchen changes.</p></div>
+            <button class="button button-dark" id="show-add-form"><span aria-hidden="true">＋</span> Add item</button>
+          </div>
+          <div id="freshness-alert" class="freshness-alert" hidden></div>
+          <form id="add-item-form" class="add-item-form" hidden>
+            <label>Ingredient name<input id="new-item-name" required maxlength="60" placeholder="e.g. Lemons"></label>
+            <label>Category<select id="new-item-category"><option>Fresh produce</option><option>Sauces and extras</option><option>Canned goods</option><option>Pantry</option><option>Proteins</option><option>Seasonings</option><option>Other</option></select></label>
+            <label>Amount (optional)<input id="new-item-quantity" maxlength="30" placeholder="e.g. 2 cans"></label>
+            <label>Use by (optional)<input id="new-item-expiration" type="date"></label>
+            <button class="button button-dark" type="submit">Add to pantry</button>
+            <button class="text-button cancel-add" id="cancel-add-form" type="button">Cancel</button>
+          </form>
+          <div id="pantry-summary" class="pantry-summary"></div>
+          <div id="pantry-list" class="pantry-list"></div>
+        </section>
+
+        <section class="view" id="plan-view" aria-labelledby="plan-title">
+          <div class="page-heading"><p class="eyebrow">A LITTLE LESS WHAT'S FOR DINNER?</p><h1 id="plan-title">Your meal plan</h1><p>Plan the next week with what's already in your kitchen. Choose a recipe or save a leftovers note.</p></div>
+          <div id="meal-plan" class="meal-plan"></div>
+        </section>
+      </main>
+
+      <nav class="bottom-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-view="today" aria-current="page"><span class="nav-icon">⌂</span><span>Today</span></button>
+        <button class="nav-item" data-view="recipes"><span class="nav-icon">▤</span><span>Recipes</span></button>
+        <button class="nav-item" data-view="pantry"><span class="nav-icon">◫</span><span>Pantry</span><b id="pantry-badge" class="nav-badge" hidden></b></button>
+        <button class="nav-item" data-view="plan"><span class="nav-icon">▦</span><span>Plan</span></button>
+      </nav>
+    </div>
+
+    <dialog id="recipe-dialog" class="recipe-dialog">
+      <div id="recipe-dialog-content"></div>
+      <button class="dialog-close" id="close-recipe-dialog" aria-label="Close recipe">×</button>
+    </dialog>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
